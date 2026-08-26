@@ -1,0 +1,131 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-left">
+      <h1>Dashboard</h1>
+      <p class="subtitle" *ngIf="!loading">Here's what's happening</p>
+    </div>
+  </header>
+
+  <!-- Loading skeletons -->
+  <section class="stat-cards" *ngIf="loading">
+    <div class="stat-card skeleton" *ngFor="let _ of [1, 2, 3, 4]">
+      <div class="skeleton-icon"></div>
+      <div class="skeleton-value"></div>
+      <div class="skeleton-label"></div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stat-cards" *ngIf="!loading && stats as s">
+    <div class="stat-card">
+      <div class="stat-icon">📁</div>
+      <h3>{{ s.totalProjects }}</h3>
+      <p>Total Projects</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📋</div>
+      <h3>{{ s.totalTasks }}</h3>
+      <p>Total Tasks</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <h3>{{ s.completedTasks }}</h3>
+      <p>Completed</p>
+      <!-- Optional progress bar – remove if you don't want it -->
+      <div class="progress-bar" *ngIf="s.totalTasks > 0">
+        <div
+          class="progress-fill"
+          [style.width.%]="(s.completedTasks / s.totalTasks) * 100"
+        ></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <h3>{{ s.pendingTasks }}</h3>
+      <p>Pending</p>
+    </div>
+  </section>
+
+  <!-- Breakdowns & Upcoming -->
+  <div class="details-grid" *ngIf="!loading && stats as s">
+    <!-- Tasks by Status -->
+    <div class="breakdown">
+      <div class="breakdown-header">
+        <h4>📊 Tasks by Status</h4>
+      </div>
+      <ul>
+        <li
+          *ngFor="let entry of s.tasksByStatus | keyvalue; trackBy: trackByKey"
+        >
+          <span class="label">
+            <span class="dot" [class]="'dot-' + (entry.key | lowercase)"></span>
+            {{ entry.key }}
+          </span>
+          <span class="value">{{ entry.value }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Tasks by Priority -->
+    <div class="breakdown">
+      <div class="breakdown-header">
+        <h4>🎯 Tasks by Priority</h4>
+      </div>
+      <ul>
+        <li
+          *ngFor="
+            let entry of s.tasksByPriority | keyvalue;
+            trackBy: trackByKey
+          "
+        >
+          <span class="label">
+            <span
+              class="priority-badge"
+              [class]="'priority-' + (entry.key | lowercase)"
+            >
+              {{ entry.key }}
+            </span>
+          </span>
+          <span class="value">{{ entry.value }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Upcoming Due Tasks -->
+    <div class="breakdown upcoming">
+      <div class="breakdown-header">
+        <h4>📅 Upcoming Due Tasks</h4>
+      </div>
+      <ul *ngIf="s.upcomingDueTasks.length; else noUpcoming">
+        <li
+          *ngFor="
+            let t of s.upcomingDueTasks;
+            let i = index;
+            trackBy: trackByTask
+          "
+          [style.animation-delay]="i * 60 + 'ms'"
+        >
+          <div class="task-info">
+            <span class="task-title">{{ t.title }}</span>
+            <span class="task-project">{{ t.projectName }}</span>
+          </div>
+          <div class="task-meta">
+            <span class="due-date">{{ t.dueDate | date: "MMM d" }}</span>
+            <span
+              class="priority-badge"
+              [class]="'priority-' + (t.priority | lowercase)"
+            >
+              {{ t.priority }}
+            </span>
+          </div>
+        </li>
+      </ul>
+      <ng-template #noUpcoming>
+        <div class="empty-state">
+          <span class="empty-icon">🎉</span>
+          <p>All caught up! No tasks due soon.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

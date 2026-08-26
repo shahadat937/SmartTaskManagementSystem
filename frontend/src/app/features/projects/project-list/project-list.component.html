@@ -1,0 +1,155 @@
+<div class="page">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-left">
+      <h1>Projects</h1>
+      <p class="subtitle" *ngIf="!loading">Manage your projects at a glance</p>
+    </div>
+    <a
+      *ngIf="authService.hasRole(['Admin', 'ProjectManager'])"
+      routerLink="/projects/new"
+      class="btn-primary"
+    >
+      <span class="icon-plus">+</span> New Project
+    </a>
+  </header>
+
+  <!-- Search Bar -->
+  <div class="search-wrapper">
+    <span class="search-icon">🔍</span>
+    <input
+      type="text"
+      placeholder="Search projects by name or owner..."
+      [(ngModel)]="searchTerm"
+      (input)="onSearchChange(searchTerm)"
+    />
+    <span class="search-clear" *ngIf="searchTerm" (click)="clearSearch()"
+      >✕</span
+    >
+  </div>
+
+  <!-- Loading Skeleton -->
+  <div class="project-list" *ngIf="loading">
+    <div class="project-skeleton" *ngFor="let _ of [1, 2, 3, 4]">
+      <div class="skeleton-row">
+        <div class="skeleton-name"></div>
+        <div class="skeleton-owner"></div>
+        <div class="skeleton-tasks"></div>
+        <div class="skeleton-due"></div>
+        <div class="skeleton-action"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects Table -->
+  <div class="project-list" *ngIf="!loading">
+    <table *ngIf="projects.length; else emptyState">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Owner</th>
+          <th class="center">Tasks</th>
+          <th>Due Date</th>
+          <th
+            class="action-header"
+            *ngIf="authService.hasRole(['Admin', 'ProjectManager'])"
+          ></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of projects" class="project-row">
+          <td data-label="Name">
+            <a [routerLink]="[p.id]" class="project-link">{{ p.name }}</a>
+          </td>
+          <td data-label="Owner">
+            <span class="owner-badge">{{ p.ownerName }}</span>
+          </td>
+          <td data-label="Tasks" class="center">
+            <span class="task-progress">
+              <span
+                class="progress-fill"
+                [style.width.%]="
+                  p.totalTasks > 0 ? (p.completedTasks / p.totalTasks) * 100 : 0
+                "
+              ></span>
+            </span>
+            <span class="task-count"
+              >{{ p.completedTasks }} / {{ p.totalTasks }}</span
+            >
+          </td>
+          <td data-label="Due">
+            <span class="due-date" [class.overdue]="isOverdue(p.dueDate)">
+              {{ p.dueDate | date: "mediumDate" }}
+            </span>
+          </td>
+          <td data-label="Actions" *ngIf="canManage">
+            <div class="action-buttons">
+              <!-- Edit button -->
+              <a
+                [routerLink]="['/projects/edit', p.id]"
+                class="btn-edit"
+                title="Edit project"
+              >
+                ✏️
+              </a>
+              <!-- Delete button -->
+              <button
+                class="btn-delete"
+                (click)="delete(p.id)"
+                title="Delete project"
+              >
+                <span class="icon-trash">🗑</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <span class="empty-icon">📁</span>
+        <h3>No projects found</h3>
+        <p *ngIf="!searchTerm">Get started by creating your first project.</p>
+        <p *ngIf="searchTerm">Try adjusting your search terms.</p>
+        <a
+          *ngIf="authService.hasRole(['Admin', 'ProjectManager'])"
+          routerLink="/projects/new"
+          class="btn-primary"
+        >
+          <span class="icon-plus">+</span> Create Project
+        </a>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-wrapper" *ngIf="totalPages > 1">
+    <div class="pagination">
+      <button
+        class="page-btn prev"
+        [disabled]="pageNumber === 1"
+        (click)="goToPage(pageNumber - 1)"
+      >
+        ‹
+      </button>
+      <button
+        *ngFor="let p of [].constructor(totalPages); let i = index"
+        class="page-btn"
+        [class.active]="pageNumber === i + 1"
+        (click)="goToPage(i + 1)"
+      >
+        {{ i + 1 }}
+      </button>
+      <button
+        class="page-btn next"
+        [disabled]="pageNumber === totalPages"
+        (click)="goToPage(pageNumber + 1)"
+      >
+        ›
+      </button>
+    </div>
+    <span class="page-info">Page {{ pageNumber }} of {{ totalPages }}</span>
+  </div>
+</div>

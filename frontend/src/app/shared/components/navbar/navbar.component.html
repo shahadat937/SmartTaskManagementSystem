@@ -1,0 +1,55 @@
+<nav class="navbar">
+  <!-- Brand -->
+  <a routerLink="/dashboard" class="brand">📊 Smart Task Manager</a>
+
+  <!-- Hamburger toggle (mobile) -->
+  <button
+    class="hamburger"
+    (click)="toggleMenu()"
+    [class.active]="menuOpen"
+    aria-label="Toggle menu"
+  >
+    <span class="bar"></span>
+    <span class="bar"></span>
+    <span class="bar"></span>
+  </button>
+
+  <!-- Navigation links -->
+  <div class="nav-links" [class.open]="menuOpen">
+    <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMenu()"
+      >Dashboard</a
+    >
+    <a routerLink="/projects" routerLinkActive="active" (click)="closeMenu()"
+      >Projects</a
+    >
+    <a routerLink="/tasks" routerLinkActive="active" (click)="closeMenu()"
+      >Tasks</a
+    >
+  </div>
+
+  <!-- User section -->
+  <div class="nav-user" *ngIf="user">
+    <span class="user-info">
+      <span class="avatar">{{
+        user.fullName.charAt(0).toUpperCase() || "U"
+      }}</span>
+      <span class="user-name">{{ user.fullName }}</span>
+      <span class="role-badge">{{ user.role }}</span>
+    </span>
+    <button type="button" class="logout-btn" (click)="logout()">Log out</button>
+  </div>
+</nav>
+<!-- <nav class="navbar">
+  <a routerLink="/dashboard" class="brand">Smart Task Manager</a>
+
+  <div class="nav-links">
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/projects" routerLinkActive="active">Projects</a>
+    <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+  </div>
+
+  <div class="nav-user" *ngIf="user">
+    <span class="user-info">{{ user.fullName }} <span class="role-badge">{{ user.role }}</span></span>
+    <button type="button" class="logout-btn" (click)="logout()">Log out</button>
+  </div>
+</nav> -->

@@ -1,0 +1,10 @@
+<div class="page">
+  <h1>New Project</h1>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+    <label>Name <input type="text" formControlName="name" /></label>
+    <label>Description <textarea formControlName="description"></textarea></label>
+    <label>Due Date <input type="date" formControlName="dueDate" /></label>
+    <div class="form-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <button type="submit" [disabled]="saving">{{ saving ? 'Saving...' : 'Create Project' }}</button>
+  </form>
+</div>

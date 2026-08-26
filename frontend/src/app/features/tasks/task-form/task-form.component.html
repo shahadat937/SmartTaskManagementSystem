@@ -1,0 +1,37 @@
+<div class="page">
+  <h1>New Task</h1>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+    <label>Title <input type="text" formControlName="title" /></label>
+
+    <label>Description
+      <textarea formControlName="description" rows="4"></textarea>
+    </label>
+    <button type="button" (click)="improveWithAi()" [disabled]="improving">
+      {{ improving ? 'Improving...' : '✨ Improve with AI' }}
+    </button>
+
+    <label>Project
+      <select formControlName="projectId" [disabled]="loadingProjects">
+        <option [ngValue]="0" disabled>{{ loadingProjects ? 'Loading projects...' : 'Select a project' }}</option>
+        <option *ngFor="let p of projects" [ngValue]="p.id">{{ p.name }}</option>
+      </select>
+    </label>
+    <div class="field-error" *ngIf="!loadingProjects && projects.length === 0">
+      No projects available — create a project first.
+    </div>
+
+    <label>Priority
+      <select formControlName="priority">
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+        <option value="Critical">Critical</option>
+      </select>
+    </label>
+
+    <label>Due Date <input type="date" formControlName="dueDate" /></label>
+
+    <div class="form-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <button type="submit" [disabled]="saving">{{ saving ? 'Saving...' : 'Create Task' }}</button>
+  </form>
+</div>

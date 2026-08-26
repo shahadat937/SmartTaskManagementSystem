@@ -1,0 +1,50 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Edit Task</h1>
+    <a routerLink="/tasks" class="back-link">← Back to Tasks</a>
+  </header>
+
+  <form [formGroup]="taskForm" (ngSubmit)="save()">
+    <div class="form-group">
+      <label>Title</label>
+      <input formControlName="title" type="text" />
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea formControlName="description"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select formControlName="status">
+        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Priority</label>
+      <select formControlName="priority">
+        <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Due Date</label>
+      <input formControlName="dueDate" type="date" />
+    </div>
+    <div class="form-group">
+      <label>Assigned To (User ID)</label>
+      <input formControlName="assignedToId" type="number" />
+    </div>
+
+    <div class="form-actions">
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="!taskForm.valid || loading"
+      >
+        {{ loading ? "Saving..." : "Update Task" }}
+      </button>
+      <button type="button" class="btn-secondary" routerLink="/tasks">
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>

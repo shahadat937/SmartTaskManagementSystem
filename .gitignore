@@ -1,0 +1,20 @@
+## .NET
+bin/
+obj/
+*.user
+appsettings.Local.json
+*.db
+
+## Angular / Node
+node_modules/
+dist/
+.angular/
+
+## Logs
+logs/
+*.log
+
+## IDE
+.vs/
+.vscode/
+*.suo
